@@ -1,5 +1,5 @@
 [project]
-name = "lsort"
+name = "zsort"
 version = "0.1.0"
 description = "An auto-formatter for large Python literals"
 authors = [

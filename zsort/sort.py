@@ -5,12 +5,12 @@ from dataclasses import dataclass
 import libcst as cst
 from libcst.metadata import MetadataWrapper, PositionProvider
 
-MARKER = re.compile(r"^#\s*lsort\s*$")
+MARKER = re.compile(r"^#\s*zsort\s*$")
 
 _EMPTY_MODULE = cst.Module([])
 
 
-class LSortError(Exception):
+class ZSortError(Exception):
     def __init__(self, message: str, line: int, column: int) -> None:
         super().__init__(message)
         self.line = line
@@ -160,7 +160,7 @@ def _sort_dict(node: cst.Dict) -> cst.Dict:
     )
 
 
-class _LSorter(cst.CSTTransformer):
+class _ZSorter(cst.CSTTransformer):
     METADATA_DEPENDENCIES = (PositionProvider,)
 
     def leave_Dict(self, original_node: cst.Dict, updated_node: cst.Dict) -> cst.Dict:
@@ -174,7 +174,7 @@ class _LSorter(cst.CSTTransformer):
                 )
                 assert isinstance(start_meta, cst.metadata.CodeRange)
                 start = start_meta.start
-                raise LSortError(
+                raise ZSortError(
                     "cannot sort a dict containing ** unpacking",
                     start.line,
                     start.column,
@@ -184,4 +184,4 @@ class _LSorter(cst.CSTTransformer):
 
 
 def sort_module(module: cst.Module) -> cst.Module:
-    return MetadataWrapper(module).visit(_LSorter())
+    return MetadataWrapper(module).visit(_ZSorter())

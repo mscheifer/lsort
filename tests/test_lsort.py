@@ -12,8 +12,8 @@ def sort_source(source: str) -> str:
 
 def check(before: str, after: str | None = None) -> None:
     """after=None means the source must come back unchanged."""
-    before = dedent(before).lstrip("\n")
-    expected = before if after is None else dedent(after).lstrip("\n")
+    before = dedent(before)
+    expected = before if after is None else dedent(after)
     assert sort_source(before) == expected
 
 

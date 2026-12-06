@@ -1,11 +1,11 @@
-# lsort
+# zsort
 An auto-formatter for large Python literals
 
-Opt in by putting a ``# lsort`` comment on the same line as the opening brace:
+Opt in by putting a ``# zsort`` comment on the same line as the opening brace:
 
 Input:
 
-    CONFIG = {  # lsort
+    CONFIG = {  # zsort
         "b": 1,  # trailing comments travel with their entry
         # so do comment lines directly above an entry
         "a": 2,
@@ -13,7 +13,7 @@ Input:
 
 Output:
 
-    CONFIG = {  # lsort
+    CONFIG = {  # zsort
         # so do comment lines directly above an entry
         "a": 2,
         "b": 1,  # trailing comments travel with their entry

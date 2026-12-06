@@ -6,7 +6,7 @@ from pathlib import Path
 
 import libcst as cst
 
-from .sort import LSortError, sort_module
+from .sort import ZSortError, sort_module
 
 
 def _iter_python_files(paths: Sequence[str]) -> Iterator[Path]:
@@ -20,7 +20,7 @@ def _iter_python_files(paths: Sequence[str]) -> Iterator[Path]:
 
 def main(argv: Sequence[str] | None) -> int:
     parser = argparse.ArgumentParser(
-        prog="lsort", description="Sort dict literals marked with '# lsort'."
+        prog="zsort", description="Sort dict literals marked with '# zsort'."
     )
     parser.add_argument("paths", nargs="+", help="Files or directories")
     parser.add_argument(
@@ -43,7 +43,7 @@ def main(argv: Sequence[str] | None) -> int:
             original = path.read_bytes()
             module = cst.parse_module(original)
             new_module = sort_module(module)
-        except LSortError as exc:
+        except ZSortError as exc:
             print(f"{path}:{exc.line}:{exc.column}: error: {exc}", file=sys.stderr)
             errors += 1
             continue

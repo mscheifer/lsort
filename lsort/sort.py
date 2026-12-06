@@ -26,7 +26,7 @@ class _DictEntry:
     # The indentation whitespace before the element
     leading_indent: cst.SimpleWhitespace
     element: cst.DictElement
-    pre_comma_whitespace: cst.BaseParenthesizableWhitespace
+    pre_comma_whitespace: cst.BaseParenthesizableWhitespace | None
     trailing_comment: cst.TrailingWhitespace
 
 
@@ -93,10 +93,13 @@ def _sort_dict(node: cst.Dict) -> cst.Dict:
                 node.rbrace.whitespace_before, cst.ParenthesizedWhitespace
             )
             trailing_comment = node.rbrace.whitespace_before.first_line
-        if isinstance(el.comma, cst.Comma):
+        if isinstance(el.comma, cst.Comma) and not (
+            isinstance(el.comma.whitespace_before, cst.SimpleWhitespace)
+            and el.comma.whitespace_before.value == ""
+        ):
             pre_comma_whitespace = el.comma.whitespace_before
         else:
-            pre_comma_whitespace = cst.SimpleWhitespace("")
+            pre_comma_whitespace = None
         el = el.with_changes(comma=cst.MaybeSentinel.DEFAULT)
         units.append(
             _DictEntry(
@@ -122,16 +125,24 @@ def _sort_dict(node: cst.Dict) -> cst.Dict:
         if j < len(sorted_units) - 1:
             leading_comment = sorted_units[j + 1].leading_comment
             leading_indent = sorted_units[j + 1].leading_indent
+            if unit.pre_comma_whitespace is None:
+                pre_whitespace = cst.SimpleWhitespace("")
+            else:
+                pre_whitespace = unit.pre_comma_whitespace
             whitespace_after = cst.ParenthesizedWhitespace(
                 first_line=unit.trailing_comment,
                 empty_lines=leading_comment,
                 last_line=leading_indent,
             )
-            new_comma = cst.Comma(unit.pre_comma_whitespace, whitespace_after)
+            new_comma = cst.Comma(pre_whitespace, whitespace_after)
         else:
-            if trailing_comma:
+            if unit.pre_comma_whitespace is not None:
                 new_comma = cst.Comma(
                     unit.pre_comma_whitespace, cst.SimpleWhitespace("")
+                )
+            elif trailing_comma:
+                new_comma = cst.Comma(
+                    cst.SimpleWhitespace(""), cst.SimpleWhitespace("")
                 )
             else:
                 new_comma = cst.MaybeSentinel.DEFAULT

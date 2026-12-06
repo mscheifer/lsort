@@ -272,3 +272,23 @@ def test_spread_in_unmarked_dict_is_fine():
         }
         """
     )
+
+
+def test_space_before_comma_preserved():
+    # Preserving the spacing before the comma is more important than preserving if the dict has a trailing comma or not
+    check(
+        """
+        X = {  # lsort
+            "b": 1   ,
+            "c": 0 ,
+            "a": 2
+        }
+        """,
+        """
+        X = {  # lsort
+            "a": 2,
+            "b": 1   ,
+            "c": 0 ,
+        }
+        """,
+    )
